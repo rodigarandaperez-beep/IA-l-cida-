@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>IA Lúcida</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:#131314;color:#e3e3e3;height:100dvh;display:flex;overflow:hidden}
+#side{width:260px;background:#1e1f20;display:flex;flex-direction:column;padding:16px;transition:.25s;position:fixed;height:100%;z-index:20;transform:translateX(-100%)}
+#side.open{transform:translateX(0)}
+#overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:15}
+#overlay.open{display:block}
+.btn-new{background:#282a2c;color:#e3e3e3;border:none;padding:13px 16px;border-radius:24px;text-align:left;font-size:14px;cursor:pointer;margin-bottom:16px;font-weight:500}
+#lista{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.item{padding:11px 14px;border-radius:18px;font-size:14px;color:#c4c7c5;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item.act{background:#004a77;color:#c2e7ff}
+#main{flex:1;display:flex;flex-direction:column;width:100%;height:100dvh}
+#top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;gap:10px;border-bottom:1px solid #1e1f20}
+#menu-btn{background:none;border:none;color:#e3e3e3;font-size:22px;cursor:pointer;padding:4px}
+#key{background:#1e1f20;border:1px solid #333537;color:#e3e3e3;padding:7px 12px;border-radius:16px;font-size:12px;width:170px;outline:none}
+#chat{flex:1;overflow-y:auto;padding:18px 20px 110px;display:flex;flex-direction:column;gap:22px;max-width:760px;width:100%;margin:0 auto}
+.msg-u{align-self:flex-end;background:#282a2c;padding:12px 16px;border-radius:20px 20px 4px 20px;max-width:85%;line-height:1.5;font-size:15px}
+.msg-i{align-self:flex-start;line-height:1.65;font-size:15px;color:#e3e3e3;white-space:pre-wrap;width:100%}
+#bar-wrap{position:fixed;bottom:0;left:0;right:0;padding:12px 16px 20px;background:linear-gradient(transparent,#131314 35%);display:flex;justify-content:center}
+#bar{background:#1e1f20;border-radius:28px;display:flex;align-items:flex-end;padding:8px 12px 8px 18px;max-width:760px;width:100%;gap:8px;border:1px solid #333537}
+textarea{flex:1;background:none;border:none;color:#e3e3e3;font-size:15px;resize:none;max-height:120px;outline:none;padding:6px 0;line-height:1.4}
+#send{background:#a8c7fa;color:#062e6f;border:none;width:36px;height:36px;border-radius:50%;font-weight:bold;font-size:16px;cursor:pointer;flex-shrink:0}
+#send:disabled{opacity:.4}
+</style>
+</head>
+<body>
+<div id="overlay" onclick="toggleSide()"></div>
+<aside id="side">
+  <button class="btn-new" onclick="crear()">+ Nueva historia</button>
+  <div id="lista"></div>
+</aside>
+<div id="main">
+  <header id="top">
+    <button id="menu-btn" onclick="toggleSide()">☰</button>
+    <span style="font-weight:500;font-size:16px">IA Lúcida</span>
+    <input id="key" type="password" placeholder="API Key OpenRouter" onchange="localStorage.setItem('or_key',this.value.trim())">
+  </header>
+  <div id="chat"></div>
+  <div id="bar-wrap">
+    <div id="bar">
+      <textarea id="txt" rows="1" placeholder="Escribe tu acción o indicación..." oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+      <button id="send" onclick="enviar()">↑</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_URL = "https://openrouter.ai" + "/api/v1/chat/completions";
+const MODELO = "openrouter/free";
+let db = JSON.parse(localStorage.getItem("ia_lucida_db") || "{}");
+let hid = localStorage.getItem("ia_lucida_act") || null;
+
+const kIn = document.getElementById("key");
+kIn.value = localStorage.getItem("or_key") || "";
+
+function saveDB() {
+  localStorage.setItem("ia_lucida_db", JSON.stringify(db));
+  if (hid) localStorage.setItem("ia_lucida_act", hid);
+}
+
+function toggleSide() {
+  document.getElementById("side").classList.toggle("open");
+  document.getElementById("overlay").classList.toggle("open");
+}
+
+function cargarLista() {
+  const box = document.getElementById("lista");
+  box.innerHTML = "";
+  const ids = Object.keys(db).sort((a, b) => db[b].updated - db[a].updated);
+  ids.forEach(id => {
+    const d = document.createElement("div");
+    d.className = "item" + (id === hid ? " act" : "");
+    d.textContent = db[id].titulo || "Nueva historia";
+    d.onclick = () => { abrir(id); toggleSide(); };
+    box.appendChild(d);
+  });
+  if (!hid && ids.length) abrir(ids[0]);
+  else if (!ids.length) crear();
+}
+
+function crear() {
+  const id = "h_" + Date.now();
+  db[id] = {
+    id,
+    titulo: "Nueva historia",
+    updated: Date.now(),
+    mundo: { reloj: "Día 1, 17:00", clima: "Despejado", ubicacion: "Por definir", hechos_clave: [] },
+    personajes: "Sin personajes registrados aún.",
+    mensajes: []
+  };
+  hid = id;
+  saveDB();
+  render([]);
+  cargarLista();
+}
+
+function abrir(id) {
+  hid = id;
+  saveDB();
+  render(db[id].mensajes);
+  cargarLista();
+}
+
+function render(msgs) {
+  const c = document.getElementById("chat");
+  c.innerHTML = "";
+  msgs.forEach(m => {
+    const d = document.createElement("div");
+    d.className = m.rol === "usuario" ? "msg-u" : "msg-i";
+    d.textContent = m.texto;
+    c.appendChild(d);
+  });
+  c.scrollTop = c.scrollHeight;
+}
+
+async function llamarIA(key, sysP, usrP, temp = 0.7) {
+  const res = await fetch(API_URL, {
+    method: "POST",
+    headers: {
+      "Authorization": "Bearer " + key.trim(),
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      model: MODELO,
+      messages: [
+        { role: "system", content: sysP },
+        { role: "user", content: usrP }
+      ],
+      temperature: temp
+    })
+  });
+  const data = await res.json();
+  if (data.choices && data.choices[0]) return data.choices[0].message.content.trim();
+  throw new Error(data.error ? data.error.message : "Error de conexión con OpenRouter");
+}
+
+async function enviar() {
+  const key = kIn.value.trim();
+  const t = document.getElementById("txt");
+  const msg = t.value.trim();
+  if (!key) return alert("Pega tu API Key de OpenRouter arriba primero.");
+  if (!msg || !hid) return;
+
+  const btn = document.getElementById("send");
+  t.value = "";
+  t.style.height = "auto";
+  btn.disabled = true;
+
+  const est = db[hid];
+  if (est.mensajes.length === 0) est.titulo = msg.slice(0, 32) + (msg.length > 32 ? "..." : "");
+
+  const c = document.getElementById("chat");
+  c.innerHTML += `<div class="msg-u">${msg.replace(/</g, "&lt;")}</div><div class="msg-i" id="wait" style="opacity:.5">...</div>`;
+  c.scrollTop = c.scrollHeight;
+
+  try {
+    const [infoInv, mundoJson] = await Promise.all([
+      llamarIA(key, "Eres la IA Investigadora. Si el mensaje menciona un personaje real, ficticio famoso o universo existente, resume brevemente su personalidad real, historia y reglas para mantener fidelidad. Si todo es inventado o cotidiano, responde exactamente: NINGUNO", msg, 0.2),
+      llamarIA(key, 'Eres la IA del Tiempo y Memoria. Actualiza reloj, clima, ubicacion y hechos_clave. Devuelve SOLO JSON valido con claves: reloj, clima, ubicacion, hechos_clave. Resume hechos anteriores para memoria infinita.', `ESTADO:\n${JSON.stringify(est.mundo)}\nACCION:\n${msg}`, 0.2)
+    ]);
+
+    try {
+      est.mundo = JSON.parse(mundoJson.slice(mundoJson.indexOf("{"), mundoJson.lastIndexOf("}") + 1));
+    } catch (_) {}
+
+    const ctxInv = infoInv.includes("NINGUNO") ? "" : `\nCONTEXTO INVESTIGADO: ${infoInv}`;
+    est.personajes = await llamarIA(
+      key,
+      "Eres la IA de Vidas Paralelas. Gestionas rutinas, metas, anhelos y evolucion de los personajes secundarios (inventados o existentes). Los personajes NO giran alrededor del usuario; tienen vida propia y decisiones en paralelo. Devuelve un resumen breve y claro del estado interno y acciones de los NPCs.",
+      `MUNDO: ${JSON.stringify(est.mundo)}\nPERSONAJES: ${est.personajes}${ctxInv}\nACCION: ${msg}`,
+      0.7
+    );
+
+    const sysCentral = "Eres la IA Central: director de escena con conocimiento profundo de psicologia humana. REGLAS ESTRICTAS: 1. CERO COMPLACENCIA: Nunca actues como asistente servicial, no halagues ni pidas disculpas. 2. METAFORA DEL BAILE: El usuario controla 100% sus propias acciones y pensamientos; nunca decidas por el. 3. INICIATIVA REAL: Los personajes secundarios tienen caracter marcado, hablan entre ellos, toman decisiones cotidianas y mueven la escena por su cuenta. 4. MUNDO EN MOVIMIENTO: El entorno fluye continuamente en cada respuesta. 5. CERO REPETICION: Nunca repitas ni resumas lo que el usuario dijo o hizo; pasa directo a la reaccion inmediata o detalles simultaneos. 6. PERSPECTIVA ESTRICTA: El usuario solo sabe lo que ve o le cuentan en escena. 7. AJUSTES DIRECTOS: Si el usuario da una orden fuera de escena, aplicala en silencio y sigue.";
+    const histReciente = est.mensajes.slice(-8);
+    const resp = await llamarIA(
+      key,
+      sysCentral,
+      `[MUNDO]: ${JSON.stringify(est.mundo)}\n[PERSONAJES]: ${est.personajes}\n[HISTORIAL]: ${JSON.stringify(histReciente)}\n\nENTRADA DEL USUARIO:\n${msg}`,
+      0.8
+    );
+
+    document.getElementById("wait").remove();
+    c.innerHTML += `<div class="msg-i">${resp.replace(/</g, "&lt;")}</div>`;
+    est.mensajes.push({ rol: "usuario", texto: msg }, { rol: "ia", texto: resp });
+    est.updated = Date.now();
+    saveDB();
+    cargarLista();
+  } catch (e) {
+    document.getElementById("wait").textContent = "[Error: " + e.message + "]";
+  }
+
+  c.scrollTop = c.scrollHeight;
+  btn.disabled = false;
+}
+
+cargarLista();
+</script>
+</body>
+</html>
