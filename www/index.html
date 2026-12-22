@@ -7,54 +7,116 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
 body{background:#131314;color:#e3e3e3;height:100dvh;display:flex;overflow:hidden}
-#side{width:260px;background:#1e1f20;display:flex;flex-direction:column;padding:16px;transition:.25s;position:fixed;height:100%;z-index:20;transform:translateX(-100%)}
+#side{width:280px;background:#1e1f20;display:flex;flex-direction:column;padding:16px;transition:.25s;position:fixed;height:100%;z-index:30;transform:translateX(-100%)}
 #side.open{transform:translateX(0)}
-#overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:15}
+#overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:25}
 #overlay.open{display:block}
 .btn-new{background:#282a2c;color:#e3e3e3;border:none;padding:13px 16px;border-radius:24px;text-align:left;font-size:14px;cursor:pointer;margin-bottom:16px;font-weight:500}
 #lista{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
-.item{padding:11px 14px;border-radius:18px;font-size:14px;color:#c4c7c5;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 8px 14px;border-radius:18px;font-size:14px;color:#c4c7c5;cursor:pointer;position:relative}
 .item.act{background:#004a77;color:#c2e7ff}
+.item-title{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
+.dots-btn{background:none;border:none;color:inherit;font-size:18px;padding:4px 8px;cursor:pointer;border-radius:50%}
+.drop-menu{display:none;position:absolute;right:10px;top:38px;background:#282a2c;border:1px solid #3c4043;border-radius:12px;z-index:40;min-width:165px;box-shadow:0 4px 12px rgba(0,0,0,.5);overflow:hidden}
+.drop-menu.show{display:block}
+.drop-menu button{display:block;width:100%;text-align:left;background:none;border:none;color:#e3e3e3;padding:11px 14px;font-size:13px;cursor:pointer}
+.drop-menu button:hover{background:#333537}
 #main{flex:1;display:flex;flex-direction:column;width:100%;height:100dvh}
-#top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;gap:10px;border-bottom:1px solid #1e1f20}
+#top{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;gap:8px;border-bottom:1px solid #1e1f20}
 #menu-btn{background:none;border:none;color:#e3e3e3;font-size:22px;cursor:pointer;padding:4px}
-#key{background:#1e1f20;border:1px solid #333537;color:#e3e3e3;padding:7px 12px;border-radius:16px;font-size:12px;width:170px;outline:none}
-#chat{flex:1;overflow-y:auto;padding:18px 20px 110px;display:flex;flex-direction:column;gap:22px;max-width:760px;width:100%;margin:0 auto}
-.msg-u{align-self:flex-end;background:#282a2c;padding:12px 16px;border-radius:20px 20px 4px 20px;max-width:85%;line-height:1.5;font-size:15px}
+#mode-btn{background:#1e1f20;border:1px solid #333537;color:#a8c7fa;padding:6px 11px;border-radius:16px;font-size:12px;cursor:pointer;font-weight:500}
+#mode-btn.hist{background:#004a77;color:#c2e7ff;border-color:#004a77}
+#key{background:#1e1f20;border:1px solid #333537;color:#e3e3e3;padding:6px 10px;border-radius:16px;font-size:12px;width:120px;outline:none}
+#chat{flex:1;overflow-y:auto;padding:18px 18px 125px;display:flex;flex-direction:column;gap:20px;max-width:760px;width:100%;margin:0 auto}
+.u-wrap{align-self:flex-end;display:flex;flex-direction:column;align-items:flex-end;max-width:85%;gap:4px}
+.msg-u{background:#282a2c;padding:12px 16px;border-radius:20px 20px 4px 20px;line-height:1.5;font-size:15px;word-break:break-word}
+.msg-u img{max-width:100%;border-radius:12px;margin-bottom:6px;display:block}
+.edit-btn{background:none;border:none;color:#8e918f;font-size:13px;cursor:pointer;padding:2px 6px}
 .msg-i{align-self:flex-start;line-height:1.65;font-size:15px;color:#e3e3e3;white-space:pre-wrap;width:100%}
-#bar-wrap{position:fixed;bottom:0;left:0;right:0;padding:12px 16px 20px;background:linear-gradient(transparent,#131314 35%);display:flex;justify-content:center}
-#bar{background:#1e1f20;border-radius:28px;display:flex;align-items:flex-end;padding:8px 12px 8px 18px;max-width:760px;width:100%;gap:8px;border:1px solid #333537}
-textarea{flex:1;background:none;border:none;color:#e3e3e3;font-size:15px;resize:none;max-height:120px;outline:none;padding:6px 0;line-height:1.4}
-#send{background:#a8c7fa;color:#062e6f;border:none;width:36px;height:36px;border-radius:50%;font-weight:bold;font-size:16px;cursor:pointer;flex-shrink:0}
-#send:disabled{opacity:.4}
+#preview-box{display:none;position:fixed;bottom:78px;left:16px;background:#1e1f20;padding:6px;border-radius:12px;border:1px solid #333537;z-index:20}
+#preview-box img{height:60px;border-radius:8px;display:block}
+#preview-del{position:absolute;top:-6px;right:-6px;background:#e3e3e3;color:#131314;border:none;border-radius:50%;width:20px;height:20px;font-size:12px;font-weight:bold;cursor:pointer}
+#plus-menu{display:none;position:fixed;bottom:76px;left:16px;background:#1e1f20;border:1px solid #333537;border-radius:16px;padding:6px;z-index:30;box-shadow:0 4px 14px rgba(0,0,0,.6)}
+#plus-menu.show{display:flex;flex-direction:column;gap:4px}
+#plus-menu button{background:none;border:none;color:#e3e3e3;padding:10px 14px;text-align:left;font-size:14px;border-radius:10px;cursor:pointer}
+#bar-wrap{position:fixed;bottom:0;left:0;right:0;padding:10px 14px 18px;background:linear-gradient(transparent,#131314 35%);display:flex;justify-content:center;z-index:15}
+#bar{background:#1e1f20;border-radius:28px;display:flex;align-items:flex-end;padding:6px 10px;max-width:760px;width:100%;gap:6px;border:1px solid #333537}
+.icon-btn{background:none;border:none;color:#c4c7c5;width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.icon-btn.rec{color:#f28b82;background:rgba(242,139,130,.15)}
+textarea{flex:1;background:none;border:none;color:#e3e3e3;font-size:15px;resize:none;max-height:120px;outline:none;padding:7px 4px;line-height:1.4}
+#send{background:#a8c7fa;color:#062e6f;border:none;width:36px;height:36px;border-radius:50%;font-weight:bold;font-size:16px;cursor:pointer;flex-shrink:0;display:none}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:50;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.modal-card{background:#1e1f20;border:1px solid #333537;border-radius:20px;width:100%;max-width:460px;padding:18px;display:flex;flex-direction:column;gap:12px;max-height:80dvh}
+.modal-card h3{font-size:16px;font-weight:500}
+.modal-card textarea,.modal-body{background:#131314;border:1px solid #333537;color:#e3e3e3;border-radius:12px;padding:12px;font-size:14px;line-height:1.5;min-height:160px;overflow-y:auto;white-space:pre-wrap}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px}
+.btn-sec{background:#282a2c;color:#e3e3e3;border:none;padding:8px 14px;border-radius:16px;cursor:pointer}
+.btn-pri{background:#a8c7fa;color:#062e6f;border:none;padding:8px 16px;border-radius:16px;font-weight:500;cursor:pointer}
 </style>
 </head>
 <body>
-<div id="overlay" onclick="toggleSide()"></div>
+<div id="overlay" onclick="closeAll()"></div>
 <aside id="side">
-  <button class="btn-new" onclick="crear()">+ Nueva historia</button>
+  <button class="btn-new" onclick="crear()">+ Nueva conversación</button>
   <div id="lista"></div>
 </aside>
+
 <div id="main">
   <header id="top">
     <button id="menu-btn" onclick="toggleSide()">☰</button>
-    <span style="font-weight:500;font-size:16px">IA Lúcida</span>
-    <input id="key" type="password" placeholder="API Key OpenRouter" onchange="localStorage.setItem('or_key',this.value.trim())">
+    <button id="mode-btn" onclick="toggleModo()">1 IA · Charla</button>
+    <input id="key" type="password" placeholder="API Key" onchange="localStorage.setItem('or_key',this.value.trim())">
   </header>
   <div id="chat"></div>
+
+  <div id="preview-box"><img id="prev-img"><button id="preview-del" onclick="clearImg()">✕</button></div>
+  <div id="plus-menu">
+    <button onclick="pickImg(false)">🖼️ Subir imagen</button>
+    <button onclick="pickImg(true)">📷 Tomar foto</button>
+  </div>
+  <input type="file" id="file-in" accept="image/*" style="display:none" onchange="handleImg(this)">
+
   <div id="bar-wrap">
     <div id="bar">
-      <textarea id="txt" rows="1" placeholder="Escribe tu acción o indicación..." oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+      <button class="icon-btn" onclick="togglePlus()">+</button>
+      <textarea id="txt" rows="1" placeholder="Escribe o dicta..." oninput="onInput(this)"></textarea>
+      <button class="icon-btn" id="mic-btn" onclick="toggleMic()">🎤</button>
       <button id="send" onclick="enviar()">↑</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-gem">
+  <div class="modal-card">
+    <h3>💎 Reglas Fijas (Gem)</h3>
+    <textarea id="gem-txt" placeholder="Escribe las leyes, personajes o instrucciones fijas que las IA nunca olvidarán en este chat..."></textarea>
+    <div class="modal-actions">
+      <button class="btn-sec" onclick="closeModals()">Cancelar</button>
+      <button class="btn-pri" onclick="saveGem()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-mem">
+  <div class="modal-card">
+    <h3>📓 Cuaderno de Memoria y Cronología</h3>
+    <div class="modal-body" id="mem-body"></div>
+    <div class="modal-actions">
+      <button class="btn-pri" onclick="closeModals()">Cerrar</button>
     </div>
   </div>
 </div>
 
 <script>
 const API_URL = "https://openrouter.ai" + "/api/v1/chat/completions";
-const MODELO = "openrouter/free";
+const MODELO_FAST = "google/gemini-2.0-flash-exp:free";
+const MODELO_FALLBACK = "openrouter/free";
 let db = JSON.parse(localStorage.getItem("ia_lucida_db") || "{}");
 let hid = localStorage.getItem("ia_lucida_act") || null;
+let targetId = null;
+let imgData = null;
+let recog = null;
 
 const kIn = document.getElementById("key");
 kIn.value = localStorage.getItem("or_key") || "";
@@ -64,9 +126,97 @@ function saveDB() {
   if (hid) localStorage.setItem("ia_lucida_act", hid);
 }
 
+function closeAll() {
+  document.getElementById("side").classList.remove("open");
+  document.getElementById("overlay").classList.remove("open");
+  document.getElementById("plus-menu").classList.remove("show");
+  document.querySelectorAll(".drop-menu").forEach(m => m.classList.remove("show"));
+}
+
 function toggleSide() {
-  document.getElementById("side").classList.toggle("open");
-  document.getElementById("overlay").classList.toggle("open");
+  const s = document.getElementById("side");
+  const open = !s.classList.contains("open");
+  closeAll();
+  if (open) {
+    s.classList.add("open");
+    document.getElementById("overlay").classList.add("open");
+  }
+}
+
+function togglePlus() {
+  document.getElementById("plus-menu").classList.toggle("show");
+}
+
+function pickImg(cam) {
+  document.getElementById("plus-menu").classList.remove("show");
+  const f = document.getElementById("file-in");
+  if (cam) f.setAttribute("capture", "environment");
+  else f.removeAttribute("capture");
+  f.click();
+}
+
+function handleImg(inp) {
+  const file = inp.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    imgData = e.target.result;
+    document.getElementById("prev-img").src = imgData;
+    document.getElementById("preview-box").style.display = "block";
+    onInput(document.getElementById("txt"));
+  };
+  reader.readAsDataURL(file);
+  inp.value = "";
+}
+
+function clearImg() {
+  imgData = null;
+  document.getElementById("preview-box").style.display = "none";
+  onInput(document.getElementById("txt"));
+}
+
+function onInput(el) {
+  el.style.height = "auto";
+  el.style.height = el.scrollHeight + "px";
+  const hasContent = el.value.trim().length > 0 || imgData !== null;
+  document.getElementById("send").style.display = hasContent ? "block" : "none";
+  document.getElementById("mic-btn").style.display = hasContent ? "none" : "flex";
+}
+
+function toggleMic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return alert("Tu dispositivo no soporta dictado por voz.");
+  const btn = document.getElementById("mic-btn");
+  if (recog) { recog.stop(); recog = null; btn.classList.remove("rec"); return; }
+  recog = new SR();
+  recog.lang = "es-ES";
+  recog.onstart = () => btn.classList.add("rec");
+  recog.onresult = e => {
+    const t = document.getElementById("txt");
+    t.value += (t.value ? " " : "") + e.results[0][0].transcript;
+    onInput(t);
+  };
+  recog.onend = () => { btn.classList.remove("rec"); recog = null; };
+  recog.start();
+}
+
+function updateModeUI() {
+  if (!hid || !db[hid]) return;
+  const b = document.getElementById("mode-btn");
+  if (db[hid].modoHistoria) {
+    b.textContent = "4 IA · Historia";
+    b.classList.add("hist");
+  } else {
+    b.textContent = "1 IA · Charla";
+    b.classList.remove("hist");
+  }
+}
+
+function toggleModo() {
+  if (!hid || !db[hid]) return;
+  db[hid].modoHistoria = !db[hid].modoHistoria;
+  saveDB();
+  updateModeUI();
 }
 
 function cargarLista() {
@@ -74,21 +224,86 @@ function cargarLista() {
   box.innerHTML = "";
   const ids = Object.keys(db).sort((a, b) => db[b].updated - db[a].updated);
   ids.forEach(id => {
-    const d = document.createElement("div");
-    d.className = "item" + (id === hid ? " act" : "");
-    d.textContent = db[id].titulo || "Nueva historia";
-    d.onclick = () => { abrir(id); toggleSide(); };
-    box.appendChild(d);
+    const row = document.createElement("div");
+    row.className = "item" + (id === hid ? " act" : "");
+    row.innerHTML = `<span class="item-title">${(db[id].titulo || "Nueva conversación").replace(/</g,"&lt;")}</span>
+      <button class="dots-btn" onclick="openMenu(event,'${id}')">⋮</button>
+      <div class="drop-menu" id="m_${id}">
+        <button onclick="renombrar(event,'${id}')">✏️ Nombre</button>
+        <button onclick="openGem(event,'${id}')">💎 Reglas fijas</button>
+        <button onclick="openMem(event,'${id}')">📓 Cuaderno</button>
+        <button onclick="borrar(event,'${id}')" style="color:#f28b82">🗑️ Borrar</button>
+      </div>`;
+    row.onclick = () => { abrir(id); closeAll(); };
+    box.appendChild(row);
   });
   if (!hid && ids.length) abrir(ids[0]);
   else if (!ids.length) crear();
+  updateModeUI();
+}
+
+function openMenu(e, id) {
+  e.stopPropagation();
+  const m = document.getElementById("m_" + id);
+  const vis = m.classList.contains("show");
+  document.querySelectorAll(".drop-menu").forEach(x => x.classList.remove("show"));
+  if (!vis) m.classList.add("show");
+}
+
+function renombrar(e, id) {
+  e.stopPropagation();
+  closeAll();
+  const n = prompt("Nuevo nombre:", db[id].titulo);
+  if (n && n.trim()) { db[id].titulo = n.trim(); saveDB(); cargarLista(); }
+}
+
+function openGem(e, id) {
+  e.stopPropagation();
+  closeAll();
+  targetId = id;
+  document.getElementById("gem-txt").value = db[id].gem || "";
+  document.getElementById("modal-gem").classList.add("open");
+}
+
+function saveGem() {
+  if (targetId && db[targetId]) {
+    db[targetId].gem = document.getElementById("gem-txt").value.trim();
+    saveDB();
+  }
+  closeModals();
+}
+
+function openMem(e, id) {
+  e.stopPropagation();
+  closeAll();
+  const est = db[id];
+  const m = est.mundo || {};
+  const hechos = (m.hechos_clave && m.hechos_clave.length) ? m.hechos_clave.map(h => "• " + h).join("\n") : "Sin hechos registrados.";
+  document.getElementById("mem-body").textContent =
+    `⏰ RELOJ: ${m.reloj || "Sin iniciar"}\n🌤️ CLIMA: ${m.clima || "-"}\n📍 UBICACIÓN: ${m.ubicacion || "-"}\n\n📌 HECHOS CLAVE:\n${hechos}\n\n👥 PERSONAJES Y VIDAS PARALELAS:\n${est.personajes || "Sin personajes aún."}`;
+  document.getElementById("modal-mem").classList.add("open");
+}
+
+function borrar(e, id) {
+  e.stopPropagation();
+  closeAll();
+  delete db[id];
+  if (hid === id) hid = null;
+  saveDB();
+  cargarLista();
+}
+
+function closeModals() {
+  document.querySelectorAll(".modal").forEach(m => m.classList.remove("open"));
 }
 
 function crear() {
   const id = "h_" + Date.now();
   db[id] = {
     id,
-    titulo: "Nueva historia",
+    titulo: "Nueva conversación",
+    modoHistoria: false,
+    gem: "",
     updated: Date.now(),
     mundo: { reloj: "Día 1, 17:00", clima: "Despejado", ubicacion: "Por definir", hechos_clave: [] },
     personajes: "Sin personajes registrados aún.",
@@ -110,97 +325,118 @@ function abrir(id) {
 function render(msgs) {
   const c = document.getElementById("chat");
   c.innerHTML = "";
-  msgs.forEach(m => {
-    const d = document.createElement("div");
-    d.className = m.rol === "usuario" ? "msg-u" : "msg-i";
-    d.textContent = m.texto;
-    c.appendChild(d);
+  msgs.forEach((m, idx) => {
+    if (m.rol === "usuario") {
+      const imgTag = m.img ? `<img src="${m.img}">` : "";
+      c.innerHTML += `<div class="u-wrap"><div class="msg-u">${imgTag}${(m.texto || "").replace(/</g, "&lt;")}</div><button class="edit-btn" onclick="editarMsg(${idx})">✎ Editar</button></div>`;
+    } else {
+      c.innerHTML += `<div class="msg-i">${m.texto.replace(/</g, "&lt;")}</div>`;
+    }
   });
   c.scrollTop = c.scrollHeight;
 }
 
-async function llamarIA(key, sysP, usrP, temp = 0.7) {
+function editarMsg(idx) {
+  const est = db[hid];
+  const m = est.mensajes[idx];
+  const nuevo = prompt("Editar mensaje:", m.texto);
+  if (nuevo === null || !nuevo.trim()) return;
+  est.mensajes = est.mensajes.slice(0, idx);
+  saveDB();
+  render(est.mensajes);
+  document.getElementById("txt").value = nuevo.trim();
+  onInput(document.getElementById("txt"));
+  enviar();
+}
+
+async function llamarIA(key, sysP, usrContent, temp = 0.7, model = MODELO_FAST) {
   const res = await fetch(API_URL, {
     method: "POST",
-    headers: {
-      "Authorization": "Bearer " + key.trim(),
-      "Content-Type": "application/json"
-    },
+    headers: { "Authorization": "Bearer " + key.trim(), "Content-Type": "application/json" },
     body: JSON.stringify({
-      model: MODELO,
-      messages: [
-        { role: "system", content: sysP },
-        { role: "user", content: usrP }
-      ],
+      model,
+      messages: [{ role: "system", content: sysP }, { role: "user", content: usrContent }],
       temperature: temp
     })
   });
   const data = await res.json();
   if (data.choices && data.choices[0]) return data.choices[0].message.content.trim();
-  throw new Error(data.error ? data.error.message : "Error de conexión con OpenRouter");
+  if (model !== MODELO_FALLBACK) return llamarIA(key, sysP, usrContent, temp, MODELO_FALLBACK);
+  throw new Error(data.error ? data.error.message : "Error de conexión");
+}
+
+function limpiarSalida(txt) {
+  return txt.replace(/\[(MUNDO|PERSONAJES|HISTORIAL|RELOJ|CONTEXTO)[^\]]*\]:?.*(\n|$)/gi, "").trim();
 }
 
 async function enviar() {
   const key = kIn.value.trim();
   const t = document.getElementById("txt");
   const msg = t.value.trim();
-  if (!key) return alert("Pega tu API Key de OpenRouter arriba primero.");
-  if (!msg || !hid) return;
+  const curImg = imgData;
+  if (!key) return alert("Pega tu API Key de OpenRouter arriba.");
+  if ((!msg && !curImg) || !hid) return;
 
   const btn = document.getElementById("send");
   t.value = "";
-  t.style.height = "auto";
+  clearImg();
+  onInput(t);
   btn.disabled = true;
 
   const est = db[hid];
-  if (est.mensajes.length === 0) est.titulo = msg.slice(0, 32) + (msg.length > 32 ? "..." : "");
+  if (est.mensajes.length === 0 && msg) est.titulo = msg.slice(0, 30) + (msg.length > 30 ? "..." : "");
+
+  if (!est.modoHistoria && /(empecemos|inicia|comienza|arranca)\s+(la\s+)?historia/i.test(msg)) {
+    est.modoHistoria = true;
+    updateModeUI();
+  }
 
   const c = document.getElementById("chat");
-  c.innerHTML += `<div class="msg-u">${msg.replace(/</g, "&lt;")}</div><div class="msg-i" id="wait" style="opacity:.5">...</div>`;
+  const imgHtml = curImg ? `<img src="${curImg}">` : "";
+  c.innerHTML += `<div class="u-wrap"><div class="msg-u">${imgHtml}${msg.replace(/</g, "&lt;")}</div></div><div class="msg-i" id="wait" style="opacity:.5">...</div>`;
   c.scrollTop = c.scrollHeight;
 
+  const gemRule = est.gem ? `\nREGLAS FIJAS INQUEBRANTABLES DEL USUARIO:\n${est.gem}\n` : "";
+  const userPayload = curImg
+    ? [{ type: "text", text: msg || "Observa esta imagen." }, { type: "image_url", image_url: { url: curImg } }]
+    : msg;
+
   try {
-    const [infoInv, mundoJson] = await Promise.all([
-      llamarIA(key, "Eres la IA Investigadora. Si el mensaje menciona un personaje real, ficticio famoso o universo existente, resume brevemente su personalidad real, historia y reglas para mantener fidelidad. Si todo es inventado o cotidiano, responde exactamente: NINGUNO", msg, 0.2),
-      llamarIA(key, 'Eres la IA del Tiempo y Memoria. Actualiza reloj, clima, ubicacion y hechos_clave. Devuelve SOLO JSON valido con claves: reloj, clima, ubicacion, hechos_clave. Resume hechos anteriores para memoria infinita.', `ESTADO:\n${JSON.stringify(est.mundo)}\nACCION:\n${msg}`, 0.2)
-    ]);
+    let resp = "";
+    if (!est.modoHistoria) {
+      const sysCharla = `Eres la IA Central: lúcida, directa, con conocimiento profundo de psicología humana y narrativa. Cero complacencia, cero relleno de asistente, no inventes relojes ni escenarios todavía. Escucha al usuario para entender qué historia quiere crear o conversa con naturalidad.${gemRule}`;
+      const hist = est.mensajes.slice(-6).map(x => `${x.rol === "usuario" ? "Usuario" : "IA"}: ${x.texto}`).join("\n");
+      const promptFinal = curImg ? userPayload : `${hist ? "CONVERSACIÓN PREVIA:\n" + hist + "\n\n" : ""}MENSAJE ACTUAL:\n${msg}`;
+      resp = await llamarIA(key, sysCharla, promptFinal, 0.7);
+    } else {
+      const sysCentral = `Eres la IA Central: director de escena con psicología humana profunda.${gemRule} REGLAS: 1. Cero complacencia ni disculpas. 2. El usuario controla 100% sus actos. 3. Personajes secundarios tienen iniciativa propia, hablan entre sí y mueven la escena. 4. El entorno fluye continuo. 5. NUNCA repitas lo que el usuario dijo/hizo; ve directo a la reacción inmediata. 6. Perspectiva estricta (solo lo visible). 7. Aplica ajustes directos en silencio. 8. NUNCA escribas etiquetas técnicas como [MUNDO] o [PERSONAJES].`;
 
-    try {
-      est.mundo = JSON.parse(mundoJson.slice(mundoJson.indexOf("{"), mundoJson.lastIndexOf("}") + 1));
-    } catch (_) {}
+      const histRec = est.mensajes.slice(-6).map(x => `${x.rol}: ${x.texto}`).join("\n");
+      const ctxNarrador = `Contexto mundo: ${est.mundo.reloj}, ${est.mundo.clima}, ${est.mundo.ubicacion}.\nPersonajes: ${est.personajes}\nReciente:\n${histRec}\n\nUsuario:\n${msg}`;
 
-    const ctxInv = infoInv.includes("NINGUNO") ? "" : `\nCONTEXTO INVESTIGADO: ${infoInv}`;
-    est.personajes = await llamarIA(
-      key,
-      "Eres la IA de Vidas Paralelas. Gestionas rutinas, metas, anhelos y evolucion de los personajes secundarios (inventados o existentes). Los personajes NO giran alrededor del usuario; tienen vida propia y decisiones en paralelo. Devuelve un resumen breve y claro del estado interno y acciones de los NPCs.",
-      `MUNDO: ${JSON.stringify(est.mundo)}\nPERSONAJES: ${est.personajes}${ctxInv}\nACCION: ${msg}`,
-      0.7
-    );
+      const [narracion, infoInv, mundoJson, npcs] = await Promise.all([
+        llamarIA(key, sysCentral, curImg ? userPayload : ctxNarrador, 0.8),
+        msg ? llamarIA(key, "Si menciona personaje real/ficticio o universo existente, resume su personalidad y reglas. Si no, responde NINGUNO.", msg, 0.2) : Promise.resolve("NINGUNO"),
+        llamarIA(key, 'Actualiza reloj, clima, ubicacion y hechos_clave en JSON valido: {"reloj":"...","clima":"...","ubicacion":"...","hechos_clave":["..."]}.', `Actual:${JSON.stringify(est.mundo)}\nAccion:${msg}`, 0.2),
+        llamarIA(key, "IA Vidas Paralelas: actualiza rutinas, metas y acciones en paralelo de los NPCs sin girar alrededor del usuario.", `Mundo:${JSON.stringify(est.mundo)}\nNPCs:${est.personajes}\nAccion:${msg}`, 0.7)
+      ]);
 
-    const sysCentral = "Eres la IA Central: director de escena con conocimiento profundo de psicologia humana. REGLAS ESTRICTAS: 1. CERO COMPLACENCIA: Nunca actues como asistente servicial, no halagues ni pidas disculpas. 2. METAFORA DEL BAILE: El usuario controla 100% sus propias acciones y pensamientos; nunca decidas por el. 3. INICIATIVA REAL: Los personajes secundarios tienen caracter marcado, hablan entre ellos, toman decisiones cotidianas y mueven la escena por su cuenta. 4. MUNDO EN MOVIMIENTO: El entorno fluye continuamente en cada respuesta. 5. CERO REPETICION: Nunca repitas ni resumas lo que el usuario dijo o hizo; pasa directo a la reaccion inmediata o detalles simultaneos. 6. PERSPECTIVA ESTRICTA: El usuario solo sabe lo que ve o le cuentan en escena. 7. AJUSTES DIRECTOS: Si el usuario da una orden fuera de escena, aplicala en silencio y sigue.";
-    const histReciente = est.mensajes.slice(-8);
-    const resp = await llamarIA(
-      key,
-      sysCentral,
-      `[MUNDO]: ${JSON.stringify(est.mundo)}\n[PERSONAJES]: ${est.personajes}\n[HISTORIAL]: ${JSON.stringify(histReciente)}\n\nENTRADA DEL USUARIO:\n${msg}`,
-      0.8
-    );
-
-    document.getElementById("wait").remove();
-    c.innerHTML += `<div class="msg-i">${resp.replace(/</g, "&lt;")}</div>`;
-    est.mensajes.push({ rol: "usuario", texto: msg }, { rol: "ia", texto: resp });
+      resp = limpiarSalida(narracion);
+      try { est.mundo = JSON.parse(mundoJson.slice(mundoJson.indexOf("{"), mundoJson.lastIndexOf("}") + 1)); } catch (_) {}
+      est.personajes = npcs + (infoInv && !infoInv.includes("NINGUNO") ? `\n[Dato investigado]: ${infoInv}` : "");
+    }      est.mensajes.push({ rol: "usuario", texto: msg, img: curImg }, { rol: "ia", texto: resp });
     est.updated = Date.now();
     saveDB();
+    render(est.mensajes);
     cargarLista();
   } catch (e) {
     document.getElementById("wait").textContent = "[Error: " + e.message + "]";
   }
-
-  c.scrollTop = c.scrollHeight;
   btn.disabled = false;
 }
-
 cargarLista();
 </script>
 </body>
 </html>
+
+
